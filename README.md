@@ -1,73 +1,184 @@
-# React + TypeScript + Vite
+# Web-Based Interactive 3D Architectural Viewer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A scalable web application for interactive 3D architectural visualization, built with **React**, **TypeScript**, and **Three.js**.
+This project starts with basic orbit / pan / zoom navigation and is intentionally architected to support advanced interactions without painful rewrites later.
 
-Currently, two official plugins are available:
+If you’re looking for a quick demo hack, you’re in the wrong repo.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## 🎯 Project Goal
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Build a maintainable, extensible 3D viewer that renders architectural models in the browser and supports progressive feature expansion such as object selection, metadata display, time-of-day simulation, and first-person walkthroughs.
 
-## Expanding the ESLint configuration
+Phase 1 focuses **only** on orbit-based navigation—but the architecture must already be ready for what comes next.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🧱 Tech Stack
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **React**
+- **TypeScript**
+- **Three.js**
+- **@react-three/fiber**
+- **@react-three/drei**
+- **Vite** (build tool)
+- **Zustand** (state management, later phases)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+No SSR. No raw WebGL. No unnecessary frameworks trying to be clever.
+
+---
+
+## ✅ Phase 1 Features (Implemented)
+
+- Load a 3D architectural model in **GLB (glTF)** format
+- Render the model inside a WebGL canvas
+- Enable:
+  - Orbit
+  - Pan
+  - Zoom
+
+- Camera behavior:
+  - Smooth damping
+  - Distance limits
+  - Prevents viewing from below ground
+
+- Basic lighting setup:
+  - Ambient light
+  - Directional “sun” light
+
+- Clean, modular scene architecture
+
+If your orbit feels janky, that’s a bug—not a “stylistic choice”.
+
+---
+
+## 🧠 Architectural Principles
+
+These are **not suggestions**.
+
+- Camera logic is independent from control logic
+- Control modes are swappable (Orbit now, FPS later)
+- Scene composition is declarative and modular
+- Interaction logic lives separately from rendering logic
+- No monolithic files
+- No hardcoded “temporary” hacks that mysteriously become permanent
+
+If you violate these, future features will punish you.
+
+---
+
+## 🗂️ Recommended Project Structure
+
+```txt
+src/
+ ├─ canvas/
+ │   ├─ Scene.tsx
+ │   ├─ Camera.tsx
+ │   ├─ Lights.tsx
+ │   └─ controls/
+ │       ├─ OrbitControls.tsx
+ │       └─ FPSControls.tsx
+ ├─ models/
+ │   └─ Building.tsx
+ ├─ interaction/
+ │   ├─ raycast.ts
+ │   └─ selectable.ts
+ ├─ store/
+ │   └─ viewerStore.ts
+ └─ ui/
+     └─ HUD.tsx
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Yes, this looks “big” for Phase 1.
+No, you’re not smarter than future complexity.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🏗️ Model Requirements
+
+The 3D model **must** be prepared correctly before being loaded:
+
+- Exported as `.glb`
+- Centered at world origin `(0, 0, 0)`
+- Ground plane aligned to `y = 0`
+- Meshes separated and **semantically named**, e.g.:
+  - `Floor_01`
+  - `Wall_Exterior`
+  - `Room_Living`
+  - `Furniture_Sofa`
+
+A single merged mesh named `Cube.001` is unacceptable. Fix your model.
+
+---
+
+## 🔮 Planned Future Features (Not Implemented Yet)
+
+The architecture must support the following without major refactors:
+
+- Toggle visibility of:
+  - Floors
+  - Walls
+  - Furniture
+
+- Raycasting-based object selection
+- Metadata display (room size, material, cost)
+- Time-of-day simulation via sun rotation
+- First-person walkthrough (FPS controls)
+- UI overlays and control panels
+
+**Important:**
+These features should **not** be implemented yet—but the current design must not block them.
+
+---
+
+## 🚫 Explicit Anti-Goals
+
+This project intentionally avoids:
+
+- Server-side rendering (e.g. Next.js)
+- Raw WebGL
+- Photorealism-first rendering
+- SEO optimization
+- One-file “just for now” implementations
+- Mixing DOM UI logic inside the 3D scene
+
+If you want SEO, go build a blog.
+
+---
+
+## 🧪 Success Criteria
+
+Phase 1 is considered successful when:
+
+- The building renders correctly in modern desktop browsers
+- Orbit / pan / zoom feels smooth and constrained
+- Codebase is readable, modular, and TypeScript-safe
+- Adding future interaction layers will not require rewriting core systems
+
+---
+
+## 📦 Getting Started
+
+```bash
+npm install
+npm run dev
 ```
+
+Make sure your model is placed at:
+
+```txt
+public/models/building.glb
+```
+
+If the app freezes while loading, your model is probably too big. That’s not “high fidelity”, that’s poor optimization.
+
+---
+
+## 📌 Notes
+
+This project prioritizes **architecture over spectacle**.
+Pretty screenshots are meaningless if the code collapses the moment you add a feature.
+
+Build it slow. Build it clean.
+Your future self is already judging you.
